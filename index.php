@@ -9,11 +9,21 @@ if (!empty($_SESSION['user_id'])) {
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    $username = trim((string)($_POST['username'] ?? ''));
-    $password = (string)($_POST['password'] ?? '');
+    $rawUsername = $_POST['username'] ?? '';
+    $rawPassword = $_POST['password'] ?? '';
 
-    if ($username === '' || $password === '') {
-        $error = 'Enter both username and password.';
+    // Reject unexpected form shapes instead of coercing arrays or objects.
+    $username = is_string($rawUsername) ? trim($rawUsername) : '';
+    $password = is_string($rawPassword) ? $rawPassword : '';
+
+    // Keep login work bounded and match the database username column.
+    if (
+        $username === ''
+        || $password === ''
+        || mb_strlen($username) > 80
+        || strlen($password) > 1024
+    ) {
+        $error = 'Invalid username or password.';
     } else {
         $stmt = $conn->prepare('SELECT id, username, password_hash FROM users WHERE username = ? LIMIT 1');
         $stmt->bind_param('s', $username);
