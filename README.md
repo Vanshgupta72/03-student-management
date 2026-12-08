@@ -16,6 +16,20 @@ A PHP 8 + MySQL application for managing student records. It includes login, a d
 - Dashboard statistics.
 - Responsive Bootstrap 5 interface.
 
+## Application flow
+
+```mermaid
+flowchart TD
+    A[Browser request] --> B[PHP session and authentication guard]
+    B --> C[CSRF and server-side validation]
+    C --> D[Prepared MySQL query]
+    D --> E[Student records]
+    E --> F[Escaped HTML response]
+    F --> A
+```
+
+The application uses session-based login and MySQL-backed CRUD operations. Database-backed end-to-end tests require a configured MySQL or MariaDB instance; the CI workflow performs the checks documented in its pipeline.
+
 ## Requirements
 
 - PHP 8.1+ (PHP 8.2+ recommended)
