@@ -1,5 +1,7 @@
 # Student Management System
 
+[![CI](https://github.com/Vanshgupta72/03-student-management/actions/workflows/php-ci.yml/badge.svg)](https://github.com/Vanshgupta72/03-student-management/actions/workflows/php-ci.yml)
+
 A PHP 8 + MySQL application for managing student records. It includes login, a dashboard, and complete student create/read/update/delete/search workflows.
 
 ## Features
