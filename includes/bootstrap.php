@@ -32,6 +32,11 @@ function url(string $path = ''): string {
     return app_base_url() . '/' . ltrim($path, '/');
 }
 
+function post_string(string $key): ?string {
+    $value = $_POST[$key] ?? '';
+    return is_string($value) ? trim($value) : null;
+}
+
 function csrf_token(): string {
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
