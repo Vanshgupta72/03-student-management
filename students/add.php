@@ -7,12 +7,19 @@ $values = ['name' => '', 'email' => '', 'phone' => '', 'course' => '', 'year' =>
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     foreach ($values as $key => $_) {
-        $values[$key] = trim((string)($_POST[$key] ?? ''));
+        $posted = post_string($key);
+        if ($posted === null) {
+            $errors[] = 'Invalid form submission. Text fields must contain text values.';
+            $values[$key] = '';
+        } else {
+            $values[$key] = $posted;
+        }
     }
     if ($values['name'] === '' || mb_strlen($values['name']) > 150) $errors[] = 'Name is required and must be at most 150 characters.';
     if (!filter_var($values['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($values['email']) > 190) $errors[] = 'Enter a valid email address (maximum 190 characters).';
     if (mb_strlen($values['phone']) > 30) $errors[] = 'Phone must be at most 30 characters.';
     if (mb_strlen($values['course']) > 120) $errors[] = 'Course must be at most 120 characters.';
+    if (mb_strlen($values['address']) > 2000) $errors[] = 'Address must be at most 2000 characters.';
     if (!in_array($values['year'], ['', '1st Year', '2nd Year', '3rd Year', '4th Year'], true)) $errors[] = 'Select a valid year.';
     if (!in_array($values['gender'], ['', 'Male', 'Female', 'Other'], true)) $errors[] = 'Select a valid gender.';
     if (count($errors) === 0) {
@@ -45,7 +52,7 @@ require __DIR__ . '/../includes/navbar.php';
                 <div class="col-md-6"><label class="form-label" for="course">Course</label><input class="form-control" id="course" name="course" maxlength="120" value="<?= e($values['course']) ?>"></div>
                 <div class="col-md-6"><label class="form-label" for="year">Year</label><select class="form-select" id="year" name="year"><option value="">Select year</option><?php foreach (['1st Year','2nd Year','3rd Year','4th Year'] as $option): ?><option <?= $values['year'] === $option ? 'selected' : '' ?>><?= e($option) ?></option><?php endforeach; ?></select></div>
                 <div class="col-md-6"><label class="form-label" for="gender">Gender</label><select class="form-select" id="gender" name="gender"><option value="">Select gender</option><?php foreach (['Male','Female','Other'] as $option): ?><option <?= $values['gender'] === $option ? 'selected' : '' ?>><?= e($option) ?></option><?php endforeach; ?></select></div>
-                <div class="col-12"><label class="form-label" for="address">Address</label><textarea class="form-control" id="address" name="address" rows="3"><?= e($values['address']) ?></textarea></div>
+                <div class="col-12"><label class="form-label" for="address">Address</label><textarea class="form-control" id="address" name="address" rows="3" maxlength="2000"><?= e($values['address']) ?></textarea></div>
             </div>
             <div class="mt-4"><button class="btn btn-success" type="submit">Save student</button></div>
         </form>
