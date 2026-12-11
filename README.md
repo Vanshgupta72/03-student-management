@@ -64,6 +64,10 @@ VALUES ('admin', 'PASTE_GENERATED_HASH_HERE');
 
 Log in with username `admin` and the password used to generate the hash. Do not commit real credentials or `.env` files.
 
+## Legacy source archive
+
+The `legacy/` directory contains superseded copies kept for reference only. Apache deployments are explicitly denied access to this directory by `legacy/.htaccess`. If deploying with Nginx or another server, configure an equivalent deny rule for `/legacy/`; do not publish the archived PHP files as executable application routes.
+
 ## Run syntax checks
 
 From the project root:
@@ -73,10 +77,10 @@ php -l index.php
 php -l dashboard.php
 ```
 
-To lint every PHP file on Windows PowerShell:
+To lint every active PHP file on Windows PowerShell:
 
 ```powershell
-Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }
+Get-ChildItem -Recurse -Filter *.php | Where-Object { $_.FullName -notmatch '[\\/]legacy[\\/]' } | ForEach-Object { php -l $_.FullName }
 ```
 
 ## Database configuration
